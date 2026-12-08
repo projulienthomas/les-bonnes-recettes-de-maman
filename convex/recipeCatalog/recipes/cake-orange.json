@@ -13,7 +13,7 @@
     "fr": {
       "title": "Cake orange",
       "author": "Maman",
-      "description": "Cake à l’orange et au beurre salé avec glaçage ou sirop à l’orange.",
+      "description": "Cake à l’orange avec glaçage ou sirop à l’orange.",
       "yieldLabel": "",
       "prepTime": "15 min",
       "cookTime": "40 min",
@@ -41,7 +41,7 @@
           "id": "ingredient-main-1"
         },
         {
-          "name": "beurre salé",
+          "name": "beurre",
           "quantity": "150",
           "unit": "g",
           "notes": "",
@@ -67,6 +67,13 @@
           "unit": "c. à c.",
           "notes": "grand moule",
           "id": "ingredient-main-5"
+        },
+        {
+          "name": "sel",
+          "quantity": "1",
+          "unit": "pincée",
+          "notes": "",
+          "id": "ingredient-main-10"
         },
         {
           "name": "sucre glace",
@@ -120,13 +127,16 @@
             },
             {
               "id": "step-0-2",
-              "text": "Ajouter la farine et la levure.",
+              "text": "Ajouter la farine, la levure et une pincée de sel.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-4"
                 },
                 {
                   "ingredientId": "ingredient-main-5"
+                },
+                {
+                  "ingredientId": "ingredient-main-10"
                 }
               ]
             },
@@ -145,11 +155,7 @@
             {
               "id": "step-0-4",
               "text": "Verser la pâte dans un moule à cake beurré.",
-              "ingredientUses": [
-                {
-                  "ingredientId": "ingredient-main-2"
-                }
-              ]
+              "ingredientUses": []
             }
           ]
         },
@@ -199,7 +205,7 @@
     "en": {
       "title": "Orange Loaf Cake",
       "author": "Maman",
-      "description": "Orange and salted-butter loaf cake with an orange glaze or syrup.",
+      "description": "Orange loaf cake with an orange glaze or syrup.",
       "yieldLabel": "",
       "prepTime": "15 min",
       "cookTime": "40 min",
@@ -227,7 +233,7 @@
           "id": "ingredient-main-1"
         },
         {
-          "name": "salted butter",
+          "name": "butter",
           "quantity": "150",
           "unit": "g",
           "notes": "",
@@ -253,6 +259,13 @@
           "unit": "tsp",
           "notes": "large pan",
           "id": "ingredient-main-5"
+        },
+        {
+          "name": "salt",
+          "quantity": "1",
+          "unit": "pinch",
+          "notes": "",
+          "id": "ingredient-main-10"
         },
         {
           "name": "icing sugar",
@@ -306,13 +319,16 @@
             },
             {
               "id": "step-0-2",
-              "text": "Add the flour and baking powder.",
+              "text": "Add the flour, baking powder and a pinch of salt.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-4"
                 },
                 {
                   "ingredientId": "ingredient-main-5"
+                },
+                {
+                  "ingredientId": "ingredient-main-10"
                 }
               ]
             },
@@ -331,11 +347,7 @@
             {
               "id": "step-0-4",
               "text": "Pour the batter into a buttered loaf pan.",
-              "ingredientUses": [
-                {
-                  "ingredientId": "ingredient-main-2"
-                }
-              ]
+              "ingredientUses": []
             }
           ]
         },
