@@ -198,7 +198,7 @@
             },
             {
               "id": "step-2-2",
-              "text": "Pour le sirop : après cuisson, laisser le gâteau quelques minutes dans son moule, l’imbiber du sirop chaud, puis le laisser refroidir dans le moule.",
+              "text": "Pour le sirop : après cuisson, laisser le gâteau quelques minutes dans son moule, l’imbiber du sirop chaud passé à la passoire (sinon il y a trop de pulpe sur le gâteau), puis le laisser refroidir dans le moule.",
               "ingredientUses": []
             }
           ]
@@ -395,7 +395,7 @@
             },
             {
               "id": "step-2-2",
-              "text": "For the syrup: after baking, leave the cake in its pan for a few minutes, soak it with the hot syrup, then let it cool in the pan.",
+              "text": "For the syrup: after baking, leave the cake in its pan for a few minutes, soak it with the hot syrup poured through a strainer (otherwise there is too much pulp on the cake), then let it cool in the pan.",
               "ingredientUses": []
             }
           ]
