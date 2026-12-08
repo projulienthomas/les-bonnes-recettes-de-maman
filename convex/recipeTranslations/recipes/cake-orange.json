@@ -4,7 +4,7 @@
     "pt-br": {
       "title": "Bolo de laranja",
       "author": "Maman",
-      "description": "Bolo de laranja com manteiga com sal, coberto com glacê ou calda de laranja.",
+      "description": "Bolo de laranja coberto com glacê ou calda de laranja.",
       "yieldLabel": "",
       "prepTime": "15 min",
       "cookTime": "40 min",
@@ -17,10 +17,11 @@
       "ingredients": {
         "ingredient-main-0": { "name": "laranja", "quantity": "1", "unit": "", "notes": "suco + raspas" },
         "ingredient-main-1": { "name": "ovos", "quantity": "3", "unit": "", "notes": "" },
-        "ingredient-main-2": { "name": "manteiga com sal", "quantity": "150", "unit": "g", "notes": "" },
+        "ingredient-main-2": { "name": "manteiga", "quantity": "150", "unit": "g", "notes": "" },
         "ingredient-main-3": { "name": "açúcar", "quantity": "160", "unit": "g", "notes": "" },
         "ingredient-main-4": { "name": "farinha de trigo", "quantity": "160", "unit": "g", "notes": "" },
         "ingredient-main-5": { "name": "fermento em pó", "quantity": "1/2", "unit": "colher (chá)", "notes": "forma grande" },
+        "ingredient-main-10": { "name": "sal", "quantity": "1", "unit": "pitada", "notes": "" },
         "ingredient-main-6": { "name": "açúcar de confeiteiro", "quantity": "", "unit": "", "notes": "para o glacê" },
         "ingredient-main-7": { "name": "suco de laranja", "quantity": "um pouco", "unit": "", "notes": "para o glacê" },
         "ingredient-main-8": { "name": "suco de laranja", "quantity": "1", "unit": "", "notes": "para a calda" },
@@ -32,7 +33,7 @@
           "steps": {
             "step-0-0": "Preaqueça o forno a 180 °C.",
             "step-0-1": "Bata os ovos com o açúcar até obter uma mistura fofa e espumosa.",
-            "step-0-2": "Junte a farinha e o fermento.",
+            "step-0-2": "Junte a farinha, o fermento e uma pitada de sal.",
             "step-0-3": "Acrescente a manteiga derretida e, em seguida, o suco e as raspas de laranja.",
             "step-0-4": "Despeje a massa em uma forma de bolo inglês untada com manteiga."
           }
@@ -56,7 +57,7 @@
     "nl-be": {
       "title": "Sinaasappelcake",
       "author": "Maman",
-      "description": "Sinaasappelcake met gezouten boter, met een sinaasappelglazuur of -siroop.",
+      "description": "Sinaasappelcake met een sinaasappelglazuur of -siroop.",
       "yieldLabel": "",
       "prepTime": "15 min",
       "cookTime": "40 min",
@@ -69,10 +70,11 @@
       "ingredients": {
         "ingredient-main-0": { "name": "sinaasappel", "quantity": "1", "unit": "", "notes": "sap + zeste" },
         "ingredient-main-1": { "name": "eieren", "quantity": "3", "unit": "", "notes": "" },
-        "ingredient-main-2": { "name": "gezouten boter", "quantity": "150", "unit": "g", "notes": "" },
+        "ingredient-main-2": { "name": "boter", "quantity": "150", "unit": "g", "notes": "" },
         "ingredient-main-3": { "name": "suiker", "quantity": "160", "unit": "g", "notes": "" },
         "ingredient-main-4": { "name": "bloem", "quantity": "160", "unit": "g", "notes": "" },
         "ingredient-main-5": { "name": "bakpoeder", "quantity": "1/2", "unit": "kl", "notes": "grote vorm" },
+        "ingredient-main-10": { "name": "zout", "quantity": "1", "unit": "snuifje", "notes": "" },
         "ingredient-main-6": { "name": "bloemsuiker", "quantity": "", "unit": "", "notes": "voor het glazuur" },
         "ingredient-main-7": { "name": "sinaasappelsap", "quantity": "een beetje", "unit": "", "notes": "voor het glazuur" },
         "ingredient-main-8": { "name": "sinaasappelsap", "quantity": "1", "unit": "", "notes": "voor de siroop" },
@@ -84,7 +86,7 @@
           "steps": {
             "step-0-0": "Verwarm de oven voor op 180 °C.",
             "step-0-1": "Klop de eieren met de suiker tot een luchtig, schuimig mengsel.",
-            "step-0-2": "Voeg de bloem en het bakpoeder toe.",
+            "step-0-2": "Voeg de bloem, het bakpoeder en een snuifje zout toe.",
             "step-0-3": "Voeg de gesmolten boter toe, daarna het sinaasappelsap en de zeste.",
             "step-0-4": "Giet het beslag in een ingevette cakevorm."
           }
