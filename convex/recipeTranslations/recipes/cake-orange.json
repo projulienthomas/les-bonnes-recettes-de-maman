@@ -12,20 +12,78 @@
       "totalTime": "55 min",
       "timeLabel": "55 min",
       "temperature": "180 °C",
-      "equipment": ["1 tigela grande", "1 forma de bolo inglês"],
+      "equipment": [
+        "1 tigela grande",
+        "1 forma de bolo inglês"
+      ],
       "notes": [],
       "ingredients": {
-        "ingredient-main-0": { "name": "laranja", "quantity": "1", "unit": "", "notes": "suco + raspas" },
-        "ingredient-main-1": { "name": "ovos", "quantity": "3", "unit": "", "notes": "" },
-        "ingredient-main-2": { "name": "manteiga", "quantity": "150", "unit": "g", "notes": "" },
-        "ingredient-main-3": { "name": "açúcar", "quantity": "160", "unit": "g", "notes": "" },
-        "ingredient-main-4": { "name": "farinha de trigo", "quantity": "160", "unit": "g", "notes": "" },
-        "ingredient-main-5": { "name": "fermento em pó", "quantity": "1/2", "unit": "colher (chá)", "notes": "forma grande" },
-        "ingredient-main-10": { "name": "sal", "quantity": "1", "unit": "pitada", "notes": "" },
-        "ingredient-main-6": { "name": "açúcar de confeiteiro", "quantity": "", "unit": "", "notes": "para o glacê" },
-        "ingredient-main-7": { "name": "suco de laranja", "quantity": "um pouco", "unit": "", "notes": "para o glacê" },
-        "ingredient-main-8": { "name": "suco de laranja", "quantity": "1", "unit": "", "notes": "para a calda" },
-        "ingredient-main-9": { "name": "açúcar", "quantity": "50", "unit": "g", "notes": "para a calda" }
+        "ingredient-main-0": {
+          "name": "laranja",
+          "quantity": "1",
+          "unit": "",
+          "notes": "suco + raspas"
+        },
+        "ingredient-main-1": {
+          "name": "ovos",
+          "quantity": "3",
+          "unit": "",
+          "notes": ""
+        },
+        "ingredient-main-2": {
+          "name": "manteiga",
+          "quantity": "150",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-3": {
+          "name": "açúcar",
+          "quantity": "160",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-4": {
+          "name": "farinha de trigo",
+          "quantity": "160",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-5": {
+          "name": "fermento em pó",
+          "quantity": "1/2",
+          "unit": "colher (chá)",
+          "notes": "forma grande"
+        },
+        "ingredient-main-10": {
+          "name": "sal",
+          "quantity": "1",
+          "unit": "pitada",
+          "notes": ""
+        },
+        "ingredient-main-6": {
+          "name": "açúcar de confeiteiro",
+          "quantity": "",
+          "unit": "",
+          "notes": "para o glacê"
+        },
+        "ingredient-main-7": {
+          "name": "suco de laranja",
+          "quantity": "um pouco",
+          "unit": "",
+          "notes": "para o glacê"
+        },
+        "ingredient-main-8": {
+          "name": "suco de laranja",
+          "quantity": "1",
+          "unit": "",
+          "notes": "para a calda"
+        },
+        "ingredient-main-9": {
+          "name": "açúcar",
+          "quantity": "50",
+          "unit": "g",
+          "notes": "para a calda"
+        }
       },
       "sections": [
         {
@@ -45,10 +103,11 @@
           }
         },
         {
-          "title": "Finalização",
+          "title": "Finalização (à escolha)",
           "steps": {
-            "step-2-0": "Para um glacê: misture açúcar de confeiteiro com um pouco de suco de laranja.",
-            "step-2-1": "Ou para uma calda: aqueça o suco de 1 laranja com 50 g de açúcar."
+            "step-2-0": "Glacê: misture açúcar de confeiteiro com um pouco de suco de laranja.",
+            "step-2-1": "Ou calda: aqueça o suco de 1 laranja com 50 g de açúcar.",
+            "step-2-2": "Para a calda: depois de assar, deixe o bolo alguns minutos na forma, regue-o com a calda quente e deixe esfriar na forma."
           }
         }
       ],
@@ -65,20 +124,78 @@
       "totalTime": "55 min",
       "timeLabel": "55 min",
       "temperature": "180 °C",
-      "equipment": ["1 mengkom", "1 cakevorm"],
+      "equipment": [
+        "1 mengkom",
+        "1 cakevorm"
+      ],
       "notes": [],
       "ingredients": {
-        "ingredient-main-0": { "name": "sinaasappel", "quantity": "1", "unit": "", "notes": "sap + zeste" },
-        "ingredient-main-1": { "name": "eieren", "quantity": "3", "unit": "", "notes": "" },
-        "ingredient-main-2": { "name": "boter", "quantity": "150", "unit": "g", "notes": "" },
-        "ingredient-main-3": { "name": "suiker", "quantity": "160", "unit": "g", "notes": "" },
-        "ingredient-main-4": { "name": "bloem", "quantity": "160", "unit": "g", "notes": "" },
-        "ingredient-main-5": { "name": "bakpoeder", "quantity": "1/2", "unit": "kl", "notes": "grote vorm" },
-        "ingredient-main-10": { "name": "zout", "quantity": "1", "unit": "snuifje", "notes": "" },
-        "ingredient-main-6": { "name": "bloemsuiker", "quantity": "", "unit": "", "notes": "voor het glazuur" },
-        "ingredient-main-7": { "name": "sinaasappelsap", "quantity": "een beetje", "unit": "", "notes": "voor het glazuur" },
-        "ingredient-main-8": { "name": "sinaasappelsap", "quantity": "1", "unit": "", "notes": "voor de siroop" },
-        "ingredient-main-9": { "name": "suiker", "quantity": "50", "unit": "g", "notes": "voor de siroop" }
+        "ingredient-main-0": {
+          "name": "sinaasappel",
+          "quantity": "1",
+          "unit": "",
+          "notes": "sap + zeste"
+        },
+        "ingredient-main-1": {
+          "name": "eieren",
+          "quantity": "3",
+          "unit": "",
+          "notes": ""
+        },
+        "ingredient-main-2": {
+          "name": "boter",
+          "quantity": "150",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-3": {
+          "name": "suiker",
+          "quantity": "160",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-4": {
+          "name": "bloem",
+          "quantity": "160",
+          "unit": "g",
+          "notes": ""
+        },
+        "ingredient-main-5": {
+          "name": "bakpoeder",
+          "quantity": "1/2",
+          "unit": "kl",
+          "notes": "grote vorm"
+        },
+        "ingredient-main-10": {
+          "name": "zout",
+          "quantity": "1",
+          "unit": "snuifje",
+          "notes": ""
+        },
+        "ingredient-main-6": {
+          "name": "bloemsuiker",
+          "quantity": "",
+          "unit": "",
+          "notes": "voor het glazuur"
+        },
+        "ingredient-main-7": {
+          "name": "sinaasappelsap",
+          "quantity": "een beetje",
+          "unit": "",
+          "notes": "voor het glazuur"
+        },
+        "ingredient-main-8": {
+          "name": "sinaasappelsap",
+          "quantity": "1",
+          "unit": "",
+          "notes": "voor de siroop"
+        },
+        "ingredient-main-9": {
+          "name": "suiker",
+          "quantity": "50",
+          "unit": "g",
+          "notes": "voor de siroop"
+        }
       },
       "sections": [
         {
@@ -98,10 +215,11 @@
           }
         },
         {
-          "title": "Afwerking",
+          "title": "Afwerking naar keuze",
           "steps": {
-            "step-2-0": "Voor een glazuur: meng bloemsuiker met een beetje sinaasappelsap.",
-            "step-2-1": "Of voor een siroop: verwarm het sap van 1 sinaasappel met 50 g suiker."
+            "step-2-0": "Glazuur: meng bloemsuiker met een beetje sinaasappelsap.",
+            "step-2-1": "Of siroop: verwarm het sap van 1 sinaasappel met 50 g suiker.",
+            "step-2-2": "Voor de siroop: laat de cake na het bakken enkele minuten in de vorm staan, drenk hem met de hete siroop en laat hem in de vorm afkoelen."
           }
         }
       ],

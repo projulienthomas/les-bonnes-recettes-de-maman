@@ -170,11 +170,11 @@
           ]
         },
         {
-          "title": "Finition",
+          "title": "Finition au choix",
           "steps": [
             {
               "id": "step-2-0",
-              "text": "Pour un glaçage : mélanger du sucre glace avec un peu de jus d’orange.",
+              "text": "Glaçage : mélanger du sucre glace avec un peu de jus d’orange.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-6"
@@ -186,7 +186,7 @@
             },
             {
               "id": "step-2-1",
-              "text": "Ou pour un sirop : faire chauffer 1 jus d’orange avec 50 g de sucre.",
+              "text": "Ou sirop : faire chauffer le jus d’une orange avec 50 g de sucre.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-8"
@@ -195,6 +195,11 @@
                   "ingredientId": "ingredient-main-9"
                 }
               ]
+            },
+            {
+              "id": "step-2-2",
+              "text": "Pour le sirop : après cuisson, laisser le gâteau quelques minutes dans son moule, l’imbiber du sirop chaud, puis le laisser refroidir dans le moule.",
+              "ingredientUses": []
             }
           ]
         }
@@ -362,11 +367,11 @@
           ]
         },
         {
-          "title": "Finishing",
+          "title": "Finishing (choose one)",
           "steps": [
             {
               "id": "step-2-0",
-              "text": "For a glaze: mix icing sugar with a little orange juice.",
+              "text": "Glaze: mix icing sugar with a little orange juice.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-6"
@@ -378,7 +383,7 @@
             },
             {
               "id": "step-2-1",
-              "text": "Or for a syrup: heat the juice of 1 orange with 50 g sugar.",
+              "text": "Or syrup: heat the juice of 1 orange with 50 g sugar.",
               "ingredientUses": [
                 {
                   "ingredientId": "ingredient-main-8"
@@ -387,6 +392,11 @@
                   "ingredientId": "ingredient-main-9"
                 }
               ]
+            },
+            {
+              "id": "step-2-2",
+              "text": "For the syrup: after baking, leave the cake in its pan for a few minutes, soak it with the hot syrup, then let it cool in the pan.",
+              "ingredientUses": []
             }
           ]
         }
