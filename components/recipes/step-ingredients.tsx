@@ -36,7 +36,7 @@ export function StepIngredients({
               <span className="shrink-0 tabular-nums">{ingredient.amount}</span>
             ) : null}
             {ingredient.amount ? <span aria-hidden>·</span> : null}
-            <span className="truncate first-letter:uppercase">{ingredient.name}</span>
+            <span className="min-w-0 truncate first-letter:uppercase">{ingredient.name}</span>
           </li>
         ))}
       </ul>
