@@ -269,7 +269,7 @@ export function LikeBurst({
           onToggle?.(!liked);
         }}
         style={{ touchAction: "manipulation" }}
-        className="inline-flex h-9 select-none items-center gap-2 rounded-[9px] border border-stone-200 bg-white px-3 text-[13px] font-medium text-stone-700 outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:opacity-50 dark:border-white/[0.16] dark:bg-[#1D1D1A] dark:text-stone-200 dark:focus-visible:ring-stone-500"
+        className="inline-flex h-11 select-none items-center gap-2 rounded-[9px] border border-border bg-card px-3 text-[13px] font-medium text-muted-foreground outline-none transition-[scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-2 focus-visible:ring-ring active:not-disabled:scale-[0.97] disabled:opacity-50 md:h-10"
       >
         <span aria-hidden className="relative block size-[18px]">
           <motion.svg
@@ -278,7 +278,7 @@ export function LikeBurst({
             stroke="currentColor"
             strokeWidth={1.7}
             strokeLinejoin="round"
-            className="absolute inset-0 size-[18px] text-stone-500 dark:text-stone-400"
+            className="absolute inset-0 size-[18px] text-muted-foreground"
             initial={false}
             animate={{ opacity: liked ? 0 : 1 }}
             transition={reduced ? INSTANT : CROSSFADE}
@@ -289,7 +289,7 @@ export function LikeBurst({
           <motion.svg
             viewBox="0 0 24 24"
             fill="currentColor"
-            className="absolute inset-0 size-[18px] text-stone-800 dark:text-stone-100"
+            className="absolute inset-0 size-[18px] text-primary"
             initial={false}
             animate={{ opacity: liked ? 1 : 0, scale: liked ? 1 : 0.55 }}
             transition={reduced ? INSTANT : CELL}
@@ -305,7 +305,7 @@ export function LikeBurst({
               {SPARKS.map((spark, i) => (
                 <motion.span
                   key={i}
-                  className="absolute block rounded-[1.5px] bg-stone-800 dark:bg-stone-100"
+                  className="absolute block rounded-[1.5px] bg-primary"
                   style={{
                     width: spark.size,
                     height: spark.size,
@@ -342,7 +342,7 @@ export function LikeBurst({
 
         <span
           aria-hidden
-          className="grid overflow-hidden text-[12px] tabular-nums text-stone-500 dark:text-stone-400"
+          className="grid overflow-hidden text-[12px] tabular-nums text-muted-foreground"
         >
           <span className="invisible col-start-1 row-start-1">{widest}</span>
           <AnimatePresence initial={false}>

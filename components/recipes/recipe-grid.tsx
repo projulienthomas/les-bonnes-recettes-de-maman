@@ -42,7 +42,7 @@ export function RecipeGrid({
           <li key={recipe._id} className="h-full">
             <IntentPrefetchLink
               href={`/${locale}/recettes/${recipe.slug}`}
-              className="surface-elevated group flex h-full flex-col overflow-hidden rounded-2xl bg-card text-start transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:rounded-3xl"
+              className="surface-elevated group flex h-full flex-col overflow-hidden rounded-2xl bg-card text-start transition-[translate,scale,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:rounded-3xl"
             >
               <span className="relative block aspect-square md:aspect-[4/3] shrink-0 overflow-hidden rounded-t-2xl bg-muted md:rounded-t-3xl">
                 <Image
