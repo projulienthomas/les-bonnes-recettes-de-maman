@@ -198,10 +198,10 @@ export function GuidedCookMode({
         </Button>
       </header>
 
-      <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 content-center gap-10 overflow-y-auto overscroll-contain px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16 lg:px-10 lg:py-16">
+      <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 content-start gap-10 overflow-y-auto overscroll-contain px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16 lg:px-10 lg:py-16">
         {isComplete ? (
           <section className="max-w-2xl">
-            <span className="mb-6 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card">
+            <span className="mb-6 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-card transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-90 starting:opacity-0">
               <Check className="size-7" />
             </span>
             <p className="type-label mb-4 text-primary">{recipe.title}</p>
@@ -227,44 +227,33 @@ export function GuidedCookMode({
             <p className="type-label mb-4 text-primary">{section?.title}</p>
             <Progress className="mb-7" value={((currentFlatIndex + 1) / flattened.length) * 100}>
               <ProgressLabel>{dict.cookMode.eyebrow}</ProgressLabel>
-              <ProgressValue>
+              <ProgressValue className="min-w-[13ch] text-end">
                 {format(dict.cookMode.stepCounter, {
                   current: currentFlatIndex + 1,
                   total: flattened.length,
                 })}
               </ProgressValue>
             </Progress>
-            <h1 className="type-page-title max-w-[22ch] text-pretty">
-              <RecipeStepText
-                locale={locale}
-                recipeSlug={recipe.slug}
-                text={step?.text ?? ""}
-              />
-            </h1>
-            {step ? (
-              <StepIngredients
-                locale={locale}
-                label={dict.cookMode.forThisStep}
-                recipe={recipe}
-                step={step}
-                factor={servingsFactor}
-              />
-            ) : null}
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Button
-                variant="outline"
-                disabled={currentFlatIndex <= 0}
-                onClick={() => move(-1)}
-              >
-                <ArrowLeft data-icon="inline-start" />
-                {dict.cookMode.previous}
-              </Button>
-              <Button onClick={() => move(1)}>
-                {currentFlatIndex === flattened.length - 1
-                  ? dict.cookMode.finish
-                  : dict.cookMode.next}
-                <ArrowRight data-icon="inline-end" />
-              </Button>
+            <div
+              key={currentFlatIndex}
+              className="transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 motion-safe:starting:translate-y-1"
+            >
+              <h1 className="type-page-title max-w-[22ch] text-pretty">
+                <RecipeStepText
+                  locale={locale}
+                  recipeSlug={recipe.slug}
+                  text={step?.text ?? ""}
+                />
+              </h1>
+              {step ? (
+                <StepIngredients
+                  locale={locale}
+                  label={dict.cookMode.forThisStep}
+                  recipe={recipe}
+                  step={step}
+                  factor={servingsFactor}
+                />
+              ) : null}
             </div>
           </section>
         )}
@@ -295,12 +284,27 @@ export function GuidedCookMode({
         </aside>
       </div>
 
-      <div className="h-1 shrink-0 bg-muted" aria-hidden>
-        <div
-          className="h-full bg-primary transition-[width] duration-300"
-          style={{ width: `${((currentFlatIndex + 1) / flattened.length) * 100}%` }}
-        />
-      </div>
+      {isComplete ? null : (
+        <div className="shrink-0 border-t border-border px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 lg:px-10"
+        >
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <Button
+              variant="outline"
+              disabled={currentFlatIndex <= 0}
+              onClick={() => move(-1)}
+            >
+              <ArrowLeft data-icon="inline-start" />
+              {dict.cookMode.previous}
+            </Button>
+            <Button onClick={() => move(1)}>
+              {currentFlatIndex === flattened.length - 1
+                ? dict.cookMode.finish
+                : dict.cookMode.next}
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       <Sheet open={ingredientsOpen} onOpenChange={setIngredientsOpen}>
         <SheetContent className="w-[min(92vw,28rem)] p-0 sm:max-w-md">
@@ -367,8 +371,8 @@ function IngredientGroup({
             <label className="flex min-h-14 cursor-pointer items-center gap-4 py-2">
               <Checkbox className="" checked={checkedSet.has(id)} onCheckedChange={() => onToggle(id)} />
               <span className="type-body flex min-w-0 flex-1 items-baseline justify-between gap-3">
-                <span data-ingredient-name className="first-letter:uppercase">{ingredient.name}</span>
-                <span className="shrink-0 font-semibold text-muted-foreground tabular-nums">
+                <span data-ingredient-name className="min-w-0 first-letter:uppercase">{ingredient.name}</span>
+                <span className="max-w-[45%] text-end font-semibold text-muted-foreground tabular-nums">
                   {formatScaledIngredient(ingredient, factor, locale)}
                 </span>
               </span>
