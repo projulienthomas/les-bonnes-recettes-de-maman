@@ -18,9 +18,9 @@ type PageProps = {
 // Prerendered and regenerated at most every 5 minutes (the cached recipe list
 // below sets the window), or at once through `revalidateRecipePaths` when the
 // admin saves. Convex's `fetchQuery` asks for `no-store`, which would make the
-// page dynamic: `unstable_cache` keeps the read cacheable. Not `force-static`:
-// the explorer reads `?q=`/`?cat=` with useSearchParams, which must bail out
-// to the client under its Suspense boundary rather than read as empty.
+// page dynamic: `unstable_cache` keeps the read cacheable. The explorer reads
+// `?q=`/`?cat=` from `location.search` after hydration, so the prerendered HTML
+// holds the full explorer with its default filters.
 export const revalidate = 300;
 
 export default async function Page({ params }: PageProps) {

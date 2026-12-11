@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type FormEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownAZ,
   ArrowUpAZ,
@@ -12,11 +12,11 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useDebouncer } from "@tanstack/react-pacer";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { setLocationSearch, useLocationSearch } from "@/hooks/use-location-search";
 import {
   RECIPE_CATEGORIES,
   RECIPE_COURSE_CATEGORIES,
@@ -66,7 +66,10 @@ export function RecipeListExplorer({
   dict,
   recipes,
 }: RecipeListExplorerProps) {
-  const searchParams = useSearchParams();
+  // Not useSearchParams: it would keep this explorer, filter bar included, out
+  // of the prerendered HTML and swap it in after hydration.
+  const locationSearch = useLocationSearch();
+  const searchParams = useMemo(() => new URLSearchParams(locationSearch), [locationSearch]);
   const query = searchParams.get("q")?.trim() ?? "";
   const activeCategories = getActiveCategories(searchParams);
   const activeView = getActiveView(searchParams);
@@ -138,6 +141,9 @@ export function RecipeListExplorer({
     event.preventDefault();
     searchDebouncer.cancel();
     commitQuery(draftQuery);
+    // Close the on-screen keyboard so the results are visible.
+    const input = event.currentTarget.elements.namedItem("q");
+    if (input instanceof HTMLInputElement) input.blur();
   }
 
   function resetFilters() {
@@ -256,14 +262,23 @@ export function RecipeListExplorer({
             <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-muted-foreground">
               {/* With no filter the per-category counts say it all: keep the total for screen readers only. */}
               <span aria-live="polite" className={hasActiveFilters ? "type-meta" : "sr-only"}>
-                {formatResultCount(dict, filteredRecipes.length, recipes.length)}
+                {formatResultCount(locale, dict, filteredRecipes.length, recipes.length)}
               </span>
-              {hasActiveFilters ? (
-                <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-                  <X data-icon="inline-start" />
-                  {dict.recipeList.reset}
-                </Button>
-              ) : null}
+              {/* Shown only with an active filter. From md up its space stays
+                  reserved so the row does not jump when a filter is picked; on
+                  phones reserving it would wrap the idle toolbar onto two rows. */}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetFilters}
+                aria-hidden={hasActiveFilters ? undefined : true}
+                tabIndex={hasActiveFilters ? undefined : -1}
+                className={hasActiveFilters ? undefined : "hidden md:invisible md:inline-flex"}
+              >
+                <X data-icon="inline-start" />
+                {dict.recipeList.reset}
+              </Button>
             </div>
 
             <div className="ml-auto flex items-center gap-1.5">
@@ -287,7 +302,7 @@ export function RecipeListExplorer({
                       key={view}
                       value={view}
                       className={cn(
-                        "size-10 rounded-full p-0",
+                        "size-11 rounded-full p-0 md:size-10",
                         view === "list" && "hidden md:inline-flex",
                         activeToggleClassName,
                       )}
@@ -320,7 +335,7 @@ export function RecipeListExplorer({
                       key={sort}
                       value={sort}
                       className={cn(
-                        "min-h-10 rounded-full px-3 font-bold",
+                        "min-h-11 rounded-full px-3 font-bold md:min-h-10",
                         activeToggleClassName,
                       )}
                     >
@@ -348,7 +363,12 @@ export function RecipeListExplorer({
 
       {filteredRecipes.length > 0 ? (
         activeView === "shelf" ? (
-          <RecipeShelf locale={locale} dict={dict} recipes={filteredRecipes} />
+          // The shelf reads its open book with useSearchParams; never rendered on
+          // the server (the server sees the default view), so this boundary only
+          // keeps it legal there.
+          <Suspense fallback={null}>
+            <RecipeShelf locale={locale} dict={dict} recipes={filteredRecipes} />
+          </Suspense>
         ) : activeView === "list" ? (
           <>
             <div className="md:hidden">
@@ -511,16 +531,14 @@ function updateUrl({
     ? `${window.location.pathname}?${params.toString()}`
     : window.location.pathname;
 
-  if (mode === "replace") {
-    window.history.replaceState(null, "", nextUrl);
-  } else {
-    window.history.pushState(null, "", nextUrl);
-  }
+  setLocationSearch(nextUrl, mode);
 }
 
-function formatResultCount(dict: Dictionary, count: number, total: number) {
-  const label =
-    count > 1 ? dict.recipeList.resultsPlural : dict.recipeList.resultsSingular;
+function formatResultCount(locale: Locale, dict: Dictionary, count: number, total: number) {
+  // French counts 0 as singular, English and Portuguese as plural.
+  const label = new Intl.PluralRules(locale).select(count) === "one"
+    ? dict.recipeList.resultsSingular
+    : dict.recipeList.resultsPlural;
   return dict.recipeList.resultCount
     .replace("{count}", String(count))
     .replace("{total}", String(total))
@@ -539,10 +557,10 @@ function CategoryToggle({
   return (
     <ToggleGroupItem
       value={category}
-      className={cn("min-h-10 rounded-full px-3 font-bold sm:px-4", activeToggleClassName)}
+      className={cn("min-h-11 rounded-full px-3 font-bold sm:px-4 md:min-h-10", activeToggleClassName)}
     >
       {dict.recipeList.categories[category]}
-      <span className="ml-1 text-xs font-semibold tabular-nums opacity-60">{count}</span>
+      <span className="ml-1 inline-block min-w-[2ch] text-end text-xs font-semibold tabular-nums opacity-60">{count}</span>
     </ToggleGroupItem>
   );
 }
