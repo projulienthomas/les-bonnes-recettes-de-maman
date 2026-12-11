@@ -405,15 +405,16 @@ test("mobile cook mode fits the visible viewport without page scrolling", async 
   const layout = await page.evaluate(() => {
     const main = document.querySelector("main");
     const content = main?.children.item(1);
-    const progressBar = document.querySelector("main > div[aria-hidden]");
+    // Previous/Next sit in a bar pinned to the bottom of the screen.
+    const cookNav = document.querySelector("main > [data-cook-nav]");
     return {
       viewportHeight: window.visualViewport?.height ?? window.innerHeight,
       scrollHeight: document.documentElement.scrollHeight,
       mainClientHeight: main?.clientHeight ?? 0,
       mainOverflow: main ? getComputedStyle(main).overflowY : "",
       contentOverflow: content ? getComputedStyle(content).overflowY : "",
-      progressBottom:
-        progressBar?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      navBottom:
+        cookNav?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
     };
   });
 
@@ -423,7 +424,7 @@ test("mobile cook mode fits the visible viewport without page scrolling", async 
   );
   expect(layout.mainOverflow).toBe("hidden");
   expect(layout.contentOverflow).toBe("auto");
-  expect(layout.progressBottom).toBeLessThanOrEqual(layout.viewportHeight + 1);
+  expect(layout.navBottom).toBeLessThanOrEqual(layout.viewportHeight + 1);
 });
 
 test("the legacy collection URL preserves discovery state", async ({

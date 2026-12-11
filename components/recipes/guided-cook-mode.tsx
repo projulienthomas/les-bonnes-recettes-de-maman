@@ -285,7 +285,7 @@ export function GuidedCookMode({
       </div>
 
       {isComplete ? null : (
-        <div className="shrink-0 border-t border-border px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 lg:px-10"
+        <div data-cook-nav className="shrink-0 border-t border-border px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8 lg:px-10"
         >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <Button
