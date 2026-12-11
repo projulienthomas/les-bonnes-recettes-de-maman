@@ -31,7 +31,7 @@ export function RecipeListRows({
         <li key={recipe._id}>
           <IntentPrefetchLink
             href={`/${locale}/recettes/${recipe.slug}`}
-            className="surface-elevated group grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-3xl bg-card p-3 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:grid-cols-[9rem_minmax(0,1fr)]"
+            className="surface-elevated group grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-3xl bg-card p-3 transition-[translate,scale,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:grid-cols-[9rem_minmax(0,1fr)]"
           >
             <span className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
               <Image

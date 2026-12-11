@@ -1,22 +1,18 @@
-import { Suspense } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import type { RecipeSummary } from "./types";
 import { EmptyState } from "./empty-state";
-import { RecipeGrid } from "./recipe-grid";
 import { RecipeListExplorer } from "./recipe-list-explorer";
 
 type RecipeListPageProps = {
   locale: Locale;
   dict: Dictionary;
-  hasInitialFilters?: boolean;
   recipes: RecipeSummary[];
 };
 
 export function RecipeListPage({
   locale,
   dict,
-  hasInitialFilters = false,
   recipes,
 }: RecipeListPageProps) {
   if (recipes.length === 0) {
@@ -38,18 +34,7 @@ export function RecipeListPage({
             {dict.site.title}
           </h1>
         </div>
-        <Suspense
-          fallback={
-            <RecipeGrid
-              locale={locale}
-              dict={dict}
-              recipes={recipes}
-              showAddRecipeCard={!hasInitialFilters}
-            />
-          }
-        >
-          <RecipeListExplorer locale={locale} dict={dict} recipes={recipes} />
-        </Suspense>
+        <RecipeListExplorer locale={locale} dict={dict} recipes={recipes} />
       </section>
     </main>
   );

@@ -379,7 +379,7 @@ export function RecipeComments({ locale, dict, slug }: { locale: Locale; dict: D
 
   return (
     <section className="border-t border-border px-5 py-16 lg:px-10 lg:py-24" aria-labelledby="recipe-comments-title">
-      <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
         <div>
           <p className="type-label text-primary">{labels.title}</p>
           <h2 id="recipe-comments-title" className="type-section-title mt-3">{labels.title}</h2>
@@ -409,8 +409,8 @@ export function RecipeComments({ locale, dict, slug }: { locale: Locale; dict: D
                 <article key={comment._id}>
                   <Message>
                     <MessageContent>
-                      <MessageHeader className="justify-between gap-2 px-0"><h3 className="font-black text-foreground">{author}</h3><span>{formattedDate(comment._creationTime)}{comment.edited ? ` · ${labels.edited}` : ""}</span></MessageHeader>
-                      <Bubble variant="outline" className="max-w-full w-full"><BubbleContent className="w-full bg-card p-5 shadow-[var(--shadow-card)]"><p className="type-body whitespace-pre-wrap text-foreground/90">{comment.text}</p>
+                      <MessageHeader className="justify-between gap-2 px-0"><h3 className="min-w-0 font-black text-foreground [overflow-wrap:anywhere]">{author}</h3><span>{formattedDate(comment._creationTime)}{comment.edited ? ` · ${labels.edited}` : ""}</span></MessageHeader>
+                      <Bubble variant="outline" className="max-w-full w-full"><BubbleContent className="w-full bg-card p-5 shadow-[var(--shadow-card)]"><p className="type-body whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">{comment.text}</p>
                   {comment.photoUrl ? (
                     <Dialog>
                       <DialogTrigger className="relative mt-4 block aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted text-left">

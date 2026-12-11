@@ -67,14 +67,17 @@ test("recipe portions scale ingredients and follow the cook into guided mode", a
   await expect(panel).toContainText("200 g");
 
   await counter.fill("1");
+  await counter.press("Enter");
   await expect(
     panel.getByRole("button", { name: "Diminuer le nombre de personnes" }),
   ).toBeDisabled();
   await counter.fill("50");
+  await counter.press("Enter");
   await expect(
     panel.getByRole("button", { name: "Augmenter le nombre de personnes" }),
   ).toBeDisabled();
   await counter.fill("6");
+  await counter.press("Enter");
   await expect(panel.getByText("Par défaut", { exact: true })).toBeVisible();
 
   await panel
@@ -82,9 +85,11 @@ test("recipe portions scale ingredients and follow the cook into guided mode", a
     .click();
   await expect(counter).toHaveValue("7");
   await expect(panel).toContainText("233,33 g");
-  await expect(panel.getByText("Par défaut", { exact: true })).toHaveCount(0);
+  // The line keeps its space so the control does not jump; it is only hidden.
+  await expect(panel.getByText("Par défaut", { exact: true })).toBeHidden();
 
   await counter.fill("9");
+  await counter.press("Enter");
   await expect(panel).toContainText("300 g");
   await expect(panel).toContainText("4,5");
   await page.getByRole("link", { name: "Commencer à cuisiner" }).click();
@@ -157,7 +162,10 @@ test("the portions control remains accessible at every recipe breakpoint", async
   const layout = testInfo.project.name === "desktop" ? "desktop" : "mobile";
   const panel = page.locator(`[data-ingredients-layout="${layout}"]`);
   if (layout === "mobile") {
-    await panel.getByRole("button", { name: /Ingrédients/ }).click();
+    // The ingredients are open by default on phones.
+    await expect(
+      panel.getByRole("button", { name: /Ingrédients/ }),
+    ).toHaveAttribute("aria-expanded", "true");
   }
   const counter = panel.getByRole("spinbutton", {
     name: "Nombre de personnes",
@@ -193,19 +201,26 @@ test("English portions scale and follow the cook on mobile and desktop", async (
   const layout = testInfo.project.name === "desktop" ? "desktop" : "mobile";
   const panel = page.locator(`[data-ingredients-layout="${layout}"]`);
   if (layout === "mobile")
-    await panel.getByRole("button", { name: /Ingredients/ }).click();
+    await expect(
+      panel.getByRole("button", { name: /Ingredients/ }),
+    ).toHaveAttribute("aria-expanded", "true");
   const counter = panel.getByRole("spinbutton", { name: "Number of servings" });
   await expect(counter).toHaveValue("6");
   await expect(panel.getByText("Default", { exact: true })).toBeVisible();
   await counter.fill("");
+  await counter.press("Enter");
   await expect(counter).toHaveValue("6");
   await counter.fill("51");
+  await counter.press("Enter");
   await expect(counter).toHaveValue("50");
   await counter.fill("0");
+  await counter.press("Enter");
   await expect(counter).toHaveValue("1");
   await counter.fill("2.5");
+  await counter.press("Enter");
   await expect(counter).toHaveValue("1");
   await counter.fill("9");
+  await counter.press("Enter");
   await expect(panel).toContainText("300 g");
   await expect(panel).toContainText("4.5");
 
@@ -225,13 +240,14 @@ test("the direct servings input stays synchronized across responsive layouts", a
   test.skip(testInfo.project.name !== "desktop");
   await page.goto("/fr/recettes/tarte-de-demonstration");
   const desktop = page.locator('[data-ingredients-layout="desktop"]');
-  await desktop
-    .getByRole("spinbutton", { name: "Nombre de personnes" })
-    .fill("9");
+  const desktopCounter = desktop.getByRole("spinbutton", {
+    name: "Nombre de personnes",
+  });
+  await desktopCounter.fill("9");
+  await desktopCounter.press("Enter");
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobile = page.locator('[data-ingredients-layout="mobile"]');
-  await mobile.getByRole("button", { name: /Ingrédients/ }).click();
   await expect(
     mobile.getByRole("spinbutton", { name: "Nombre de personnes" }),
   ).toHaveValue("9");
@@ -389,15 +405,16 @@ test("mobile cook mode fits the visible viewport without page scrolling", async 
   const layout = await page.evaluate(() => {
     const main = document.querySelector("main");
     const content = main?.children.item(1);
-    const progressBar = document.querySelector("main > div[aria-hidden]");
+    // Previous/Next sit in a bar pinned to the bottom of the screen.
+    const cookNav = document.querySelector("main > [data-cook-nav]");
     return {
       viewportHeight: window.visualViewport?.height ?? window.innerHeight,
       scrollHeight: document.documentElement.scrollHeight,
       mainClientHeight: main?.clientHeight ?? 0,
       mainOverflow: main ? getComputedStyle(main).overflowY : "",
       contentOverflow: content ? getComputedStyle(content).overflowY : "",
-      progressBottom:
-        progressBar?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      navBottom:
+        cookNav?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
     };
   });
 
@@ -407,7 +424,7 @@ test("mobile cook mode fits the visible viewport without page scrolling", async 
   );
   expect(layout.mainOverflow).toBe("hidden");
   expect(layout.contentOverflow).toBe("auto");
-  expect(layout.progressBottom).toBeLessThanOrEqual(layout.viewportHeight + 1);
+  expect(layout.navBottom).toBeLessThanOrEqual(layout.viewportHeight + 1);
 });
 
 test("the legacy collection URL preserves discovery state", async ({

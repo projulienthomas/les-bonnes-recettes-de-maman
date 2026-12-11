@@ -176,7 +176,7 @@ export function RecipePresentation({
                       {section.steps.map((step, index) => (
                         <li
                           key={step.id}
-                          className="type-body-spacious grid grid-cols-[2rem_1fr] gap-3 text-foreground/90 lg:grid-cols-[2.5rem_1fr] lg:gap-5"
+                          className="type-body-spacious grid grid-cols-[2rem_minmax(0,1fr)] gap-3 text-foreground/90 lg:grid-cols-[2.5rem_minmax(0,1fr)] lg:gap-5"
                         >
                           <span className="type-meta mt-0.5 flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary lg:mt-1 lg:size-9">
                             {index + 1}
@@ -232,7 +232,11 @@ export function RecipePresentation({
                     </h2>
                     <Accordion
                       className="border-t border-border"
-                      defaultValue={recipe.subRecipes[0]?.title}
+                      defaultValue={
+                        recipe.subRecipes[0]?.title
+                          ? [recipe.subRecipes[0].title]
+                          : []
+                      }
                     >
                       {recipe.subRecipes.map((subRecipe) => (
                         <AccordionItem
@@ -252,11 +256,11 @@ export function RecipePresentation({
                                   >
                                     <span
                                       data-ingredient-name
-                                      className="font-semibold text-foreground first-letter:uppercase"
+                                      className="min-w-0 font-semibold text-foreground first-letter:uppercase"
                                     >
                                       {ingredient.name}
                                     </span>
-                                    <span className="shrink-0 font-bold text-muted-foreground tabular-nums">
+                                    <span className="max-w-[45%] text-end font-bold text-muted-foreground tabular-nums">
                                       {formatScaledIngredient(
                                         ingredient,
                                         servingsFactor,
@@ -291,11 +295,11 @@ export function RecipePresentation({
                             >
                               <span
                                 data-ingredient-name
-                                className="font-semibold text-foreground first-letter:uppercase"
+                                className="min-w-0 font-semibold text-foreground first-letter:uppercase"
                               >
                                 {ingredient.name}
                               </span>
-                              <span className="shrink-0 font-bold text-muted-foreground tabular-nums">
+                              <span className="max-w-[45%] text-end font-bold text-muted-foreground tabular-nums">
                                 {formatScaledIngredient(
                                   ingredient,
                                   servingsFactor,

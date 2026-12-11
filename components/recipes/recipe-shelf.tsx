@@ -57,13 +57,18 @@ const defaultRecipeImageUrl =
 
 /** How long the shelf must stay still before the centred book comes out (wheel, keyboard). */
 const SETTLE_DELAY_MS = 280;
-/** After a click, the next book comes out once the books have slid into place. */
-const OPEN_AFTER_SLIDE_MS = 460;
+/** After a click, the next book comes out this long after the click, as the slide finishes. */
+const OPEN_AFTER_SLIDE_MS = 200;
+/** A click this soon after the last move, or while a book is still putting itself away, skips the ceremony. */
+const HURRY_WINDOW_MS = 1000;
 const WHEEL_STEP_PX = 60;
 const DRAG_THRESHOLD_PX = 10;
 const EDGE_RESISTANCE = 0.3;
 /** A release only counts as a flick if the finger was still moving this recently. */
 const FLICK_WINDOW_MS = 80;
+
+/** Event and timer code only: a clock read during render would make it impure. */
+const clockMs = () => performance.now();
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
@@ -73,26 +78,35 @@ const SLIDES = {
   quick: { duration: 0.22, ease: EASE_OUT },
   slide: { duration: 0.42, ease: [0.32, 0.72, 0, 1] },
 } as const;
+/** A released drag keeps the finger's speed; near critical damping, so it settles without bouncing. */
+const DRAG_SPRING = { type: "spring", stiffness: 320, damping: 36 } as const;
 
 // The active book is one volume that turns on itself, spine to front cover.
 // Arriving: it rises off the shelf, then turns (then opens, on a wide screen).
-// Leaving, in order: it closes, turns back onto its spine, drops onto the
-// shelf, and only then do the books slide to bring the next one to the centre.
+// Leaving, in order: it closes, turns back onto its spine and drops onto the
+// shelf, while the books already slide to bring the next one to the centre.
 const RISE_S = 0.16;
 const TURN_IN_S = 0.45;
 const COVER_OPEN_S = 0.4;
-const COVER_CLOSE_S = 0.3;
-const TURN_OUT_S = 0.38;
-const DROP_S = 0.2;
+const COVER_CLOSE_S = 0.22;
+const TURN_OUT_S = 0.28;
+const DROP_S = 0.14;
 /** The turn starts a little before the rise has finished. */
 const TURN_IN_DELAY_S = RISE_S * 0.6;
+/** Leaving, the turn starts before the cover has quite closed. */
+const TURN_OUT_DELAY_S = COVER_CLOSE_S * 0.7;
+/** From the moment a book comes out with ceremony until it faces the reader. */
+const INTRO_MS = Math.round((TURN_IN_DELAY_S + TURN_IN_S) * 1000);
 /** The centred spine stands slightly proud of its neighbours. */
 const ACTIVE_SPINE_LIFT_PX = -6;
 const MOBILE_LIFT_PX = -18;
 const DESKTOP_LIFT_PX = -12;
-/** How long the shelf holds still while the book that is out puts itself away. */
-const closeDurationMs = (mobile: boolean) =>
-  Math.round(((mobile ? 0 : COVER_CLOSE_S) + TURN_OUT_S + DROP_S) * 1000);
+/**
+ * How long the book that is out takes to put itself away. A spread that had
+ * not opened yet has no cover to close, so it turns back at once.
+ */
+const putAwayMs = (mobile: boolean, opened: boolean) =>
+  Math.round(((!mobile && opened ? TURN_OUT_DELAY_S : 0) + TURN_OUT_S + DROP_S) * 1000);
 
 const toneClasses = [
   styles.tone0,
@@ -168,13 +182,21 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   const [initialSlug] = useState(() => searchParams.get("livre"));
   const [activeSlug, setActiveSlug] = useState<string | null>(initialSlug);
   const [openSlug, setOpenSlug] = useState<string | null>(initialSlug);
-  // The book putting itself away; the shelf holds still until it is done.
-  const [closingSlug, setClosingSlug] = useState<string | null>(null);
+  // The book putting itself away, and how long that takes. It keeps its wide
+  // slot meanwhile, while the shelf already slides to the next book.
+  const [closing, setClosing] = useState<{ slug: string; ms: number } | null>(null);
+  const closingSlug = closing?.slug ?? null;
   const [moveSource, setMoveSource] = useState<MoveSource>("initial");
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const wheelRef = useRef(0);
+  /** The finger's speed at release, in px/s, for the spring that takes over. */
+  const releaseVelocityRef = useRef<number | null>(null);
+  /** When the shelf last moved to another book, on the clockMs() clock. */
+  const lastMoveAtRef = useRef(0);
+  /** When the book that is out finishes turning to face the reader; 0 if it came out posed. */
+  const introEndsAtRef = useRef(0);
 
   const foundActiveIndex = recipes.findIndex((recipe) => recipe.slug === activeSlug);
   const activeIndex = foundActiveIndex === -1 ? 0 : foundActiveIndex;
@@ -191,10 +213,7 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   const closingIndex = closingSlug === null
     ? -1
     : recipes.findIndex((recipe) => recipe.slug === closingSlug);
-  // Under a dragging finger the shelf must follow, so it only holds still for
-  // the buttons, spines and wheel.
-  const holdShelf = closingIndex !== -1 && moveSource !== "drag";
-  const centreIndex = holdShelf ? closingIndex : activeIndex;
+  const centreIndex = activeIndex;
 
   const spines = useMemo<SpineInfo[]>(
     () => recipes.map((recipe) => {
@@ -211,7 +230,9 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   const closedTrack = useMemo(() => layoutShelf({ spineWidths }), [spineWidths]);
   const track = layoutShelf({
     spineWidths,
-    wide: [openIndex, holdShelf ? closingIndex : -1].filter((index) => index !== -1),
+    // Under a dragging finger the shelf is all closed: the slot of the book
+    // putting itself away collapses as the drag starts.
+    wide: [openIndex, moveSource === "drag" ? -1 : closingIndex].filter((index) => index !== -1),
     wideWidth: layout.openWidth,
   });
   // The track starts at the viewport's centre (left: 50%), so centring needs no measurement.
@@ -219,6 +240,8 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   const slide = reduceMotion || moveSource === "initial"
     ? "none"
     : moveSource === "keyboard" ? "quick" : "slide";
+  // Slots move with the same curve as the row, so the centred book stays put.
+  const slideTransition = slide !== "none" && moveSource === "drag" ? DRAG_SPRING : SLIDES[slide];
 
   // One value positions the whole row. It is animated towards the centred book,
   // or set directly by the finger while dragging, without re-rendering the shelf.
@@ -231,9 +254,20 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
       x.set(trackX);
       return;
     }
-    const controls = animate(x, trackX, SLIDES[slide]);
+    // After a drag, the shelf carries on at the finger's speed. Right after the
+    // release that is the speed measured from the pointer (the row's own may
+    // already read as still); later, the speed of the running spring.
+    const released = releaseVelocityRef.current;
+    releaseVelocityRef.current = null;
+    const controls = animate(
+      x,
+      trackX,
+      moveSource === "drag"
+        ? { ...DRAG_SPRING, velocity: released ?? x.getVelocity() }
+        : SLIDES[slide],
+    );
     return () => controls.stop();
-  }, [isDragging, slide, trackX, x]);
+  }, [isDragging, moveSource, slide, trackX, x]);
 
   // While dragging, the slot of the book that was out collapses under the
   // finger; shifting the track by the same amount keeps the books in hand.
@@ -246,19 +280,26 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   );
 
   useEffect(() => {
-    if (closingSlug === null) return;
-    const timer = window.setTimeout(() => setClosingSlug(null), closeDurationMs(layout.mobile));
+    if (closing === null) return;
+    const timer = window.setTimeout(() => setClosing(null), closing.ms);
     return () => window.clearTimeout(timer);
-  }, [closingSlug, layout.mobile]);
+  }, [closing]);
 
   // The centred book comes out once the shelf stops moving: right away when the
-  // finger lifts, after a short pause for the wheel, buttons and keyboard.
+  // finger lifts; after a click, as the slide finishes (counting the time spent
+  // putting the last book away); after a short pause for the keyboard.
   useEffect(() => {
     if (isDragging || closingSlug !== null || effectiveActiveSlug === openSlug) return;
     const delay = reduceMotion || moveSource === "drag"
       ? 0
-      : moveSource === "pointer" ? OPEN_AFTER_SLIDE_MS : SETTLE_DELAY_MS;
-    const timer = window.setTimeout(() => setOpenSlug(effectiveActiveSlug), delay);
+      : moveSource === "pointer"
+        ? Math.max(0, lastMoveAtRef.current + OPEN_AFTER_SLIDE_MS - clockMs())
+        : SETTLE_DELAY_MS;
+    const ceremony = !reduceMotion && moveSource !== "initial" && moveSource !== "keyboard";
+    const timer = window.setTimeout(() => {
+      introEndsAtRef.current = ceremony ? clockMs() + INTRO_MS : 0;
+      setOpenSlug(effectiveActiveSlug);
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [closingSlug, effectiveActiveSlug, isDragging, moveSource, openSlug, reduceMotion]);
 
@@ -274,6 +315,37 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
       `${window.location.pathname}?${params.toString()}${window.location.hash}`,
     );
   }, [openIndex, openSlug]);
+
+  /** Lets the book that is out put itself away while the shelf moves on. */
+  function putAway() {
+    if (reduceMotion || openIndex === -1 || openSlug === null) return;
+    // A book still turning in has no cover to close: it turns straight back.
+    const opened = clockMs() >= introEndsAtRef.current;
+    setClosing({ slug: openSlug, ms: putAwayMs(layout.mobile, opened) });
+    setOpenSlug(null);
+  }
+
+  function select(index: number, source: MoveSource = "pointer") {
+    const next = recipes[Math.max(0, Math.min(recipes.length - 1, index))];
+    if (!next) return;
+    let move = source;
+    if (next.slug !== effectiveActiveSlug) {
+      // Clicking through in a hurry takes the keyboard's brisk path, so a
+      // click never waits on the ceremony of the one before.
+      const now = clockMs();
+      const hurried = closingSlug !== null || now - lastMoveAtRef.current < HURRY_WINDOW_MS;
+      if (source === "pointer" && hurried) move = "keyboard";
+      lastMoveAtRef.current = now;
+    }
+    // The keyboard stays brisk: no ceremony, the books just change place.
+    if (move !== "keyboard" && next.slug !== openSlug) putAway();
+    setMoveSource(move);
+    setActiveSlug(next.slug);
+  }
+
+  function moveBy(steps: number, source: MoveSource = "pointer") {
+    select(activeIndex + steps, source);
+  }
 
   // Horizontal wheel / trackpad scrolling steps through the shelf.
   const onWheel = useEffectEvent((event: WheelEvent) => {
@@ -297,26 +369,6 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
   }, []);
 
   if (!activeRecipe) return null;
-
-  /** Lets the book that is out put itself away before anything else moves. */
-  function putAway() {
-    if (reduceMotion || openIndex === -1) return;
-    setClosingSlug(openSlug);
-    setOpenSlug(null);
-  }
-
-  function select(index: number, source: MoveSource = "pointer") {
-    const next = recipes[Math.max(0, Math.min(recipes.length - 1, index))];
-    if (!next) return;
-    // The keyboard stays brisk: no ceremony, the books just change place.
-    if (source !== "keyboard" && next.slug !== openSlug) putAway();
-    setMoveSource(source);
-    setActiveSlug(next.slug);
-  }
-
-  function moveBy(steps: number, source: MoveSource = "pointer") {
-    select(activeIndex + steps, source);
-  }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || !activeRecipe) return;
@@ -370,7 +422,7 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
       collapse.jump(0);
       if (drag.collapse !== 0) {
         if (reduceMotion) collapse.set(drag.collapse);
-        else animate(collapse, drag.collapse, SLIDES.slide);
+        else animate(collapse, drag.collapse, DRAG_SPRING);
       }
       putAway();
       setMoveSource("drag");
@@ -402,6 +454,7 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
     // A quick flick carries the shelf a few books further.
     const stillMoving = event.timeStamp - drag.lastTime < FLICK_WINDOW_MS;
     const extra = stillMoving ? flickSteps(drag.velocity) : 0;
+    releaseVelocityRef.current = stillMoving ? drag.velocity * 1000 : 0;
     if (extra !== 0) select(nearestBook(closedTrack, drag.position) + extra, "drag");
     setIsDragging(false);
   }
@@ -447,19 +500,23 @@ export function RecipeShelf({ locale, dict, recipes }: RecipeShelfProps) {
         <p aria-live="polite" className="sr-only">
           {`${activeRecipe.title}, ${position}`}
         </p>
-        <motion.ul className="absolute bottom-5 left-1/2 flex items-end" style={{ x }}>
+        <motion.ul className="absolute bottom-5 left-1/2" style={{ x, height: layout.bookHeight }}>
           {recipes.map((recipe, index) => {
             const isOut = index === openIndex || index === closingIndex;
+            const spineWidth = spines[index].width;
             return (
+              // Each book is placed by a transform, centred on its slot, so a
+              // slot widening moves its neighbours without any layout work.
               <motion.li
                 key={recipe._id}
                 initial={false}
-                animate={{ width: track.slotWidths[index], marginInlineEnd: track.gaps[index] }}
-                transition={SLIDES[slide]}
-                className="relative flex shrink-0 items-end justify-center [perspective:1400px]"
+                animate={{ x: track.centres[index] - spineWidth / 2 }}
+                transition={slideTransition}
+                className="absolute bottom-0 left-0 flex items-end justify-center [perspective:1400px]"
                 // Books nearer the centre sit higher, so the one that is out
                 // passes over its neighbours, not under them.
                 style={{
+                  width: spineWidth,
                   height: layout.bookHeight,
                   zIndex: isOut ? 40 : Math.max(0, 30 - Math.abs(index - centreIndex)),
                 }}
@@ -768,17 +825,19 @@ function SpreadBook({
   const { height, width: depth, toneClass } = spine;
   const reduceMotion = useReducedMotion() ?? false;
   const shut = !opened || closing;
+  const turnOutDelay = opened ? TURN_OUT_DELAY_S : 0;
 
   // A timer rather than an animation callback: an interrupted animation never
-  // reports completion, and the book would stay closed on its cover.
+  // reports completion, and the book would stay closed on its cover. Once it
+  // is being put away it stays as it was: the shelf timed the put-away so.
   useEffect(() => {
-    if (opened) return;
+    if (opened || closing) return;
     const timer = window.setTimeout(
       () => setOpened(true),
       Math.round((TURN_IN_DELAY_S + TURN_IN_S) * 1000),
     );
     return () => window.clearTimeout(timer);
-  }, [opened]);
+  }, [closing, opened]);
   const imageUrl = recipe.heroImageUrl || defaultRecipeImageUrl;
   const edgeTransition = "opacity 120ms linear";
 
@@ -803,9 +862,11 @@ function SpreadBook({
         ? { duration: 0.15 }
         : closing
           ? {
+              // A step waits only for steps that have something to do: a
+              // book still turning in has no cover to close.
               x: { duration: COVER_CLOSE_S, ease: EASE_IN_OUT },
-              rotateY: { delay: COVER_CLOSE_S, duration: TURN_OUT_S, ease: EASE_IN_OUT },
-              y: { delay: COVER_CLOSE_S + TURN_OUT_S, duration: DROP_S, ease: EASE_IN_OUT },
+              rotateY: { delay: turnOutDelay, duration: TURN_OUT_S, ease: EASE_IN_OUT },
+              y: { delay: turnOutDelay + TURN_OUT_S, duration: DROP_S, ease: EASE_IN_OUT },
             }
           : {
               y: { duration: RISE_S, ease: EASE_OUT },

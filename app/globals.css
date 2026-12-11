@@ -4,6 +4,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* next/font declares "Newsreader Fallback" for the upright style only, so
+   italic headings fell back to a synthesised slant with the wrong width while
+   the web font loads. Metrics measured against Newsreader Italic. */
+@font-face {
+  font-family: "Newsreader Fallback";
+  font-style: italic;
+  src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT");
+  size-adjust: 89.8%;
+  ascent-override: 81.85%;
+  descent-override: 29.51%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -183,6 +196,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* viewport-fit=cover: keep content clear of the notch in landscape. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     text-rendering: optimizeLegibility;
     line-height: 1.6;
   }
@@ -339,7 +354,8 @@
   font-size: 1rem;
   line-height: 1.4;
 
-  @media (width >= 48rem) {
+  /* Stay at 16px on touch devices so iOS does not zoom into focused fields. */
+  @media (width >= 48rem) and (pointer: fine) {
     font-size: 0.875rem;
   }
 }
@@ -388,27 +404,6 @@
     scroll-margin-block: 5rem;
   }
 
-  /* Animated underline for inline links. */
-  .link-underline {
-    position: relative;
-  }
-  .link-underline::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    bottom: -0.15em;
-    height: 1px;
-    width: 100%;
-    transform: scaleX(0);
-    transform-origin: left;
-    background-color: currentColor;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .link-underline:hover::after,
-  .link-underline:focus-visible::after {
-    transform: scaleX(1);
-  }
-
   /* Conventional underlines for links inside readable content. */
   .content-link {
     text-decoration-line: underline;
@@ -430,8 +425,10 @@
     transition-timing-function: ease-out;
   }
 
-  .surface-elevated:hover {
-    box-shadow: var(--surface-shadow-hover);
+  @media (hover: hover) and (pointer: fine) {
+    .surface-elevated:hover {
+      box-shadow: var(--surface-shadow-hover);
+    }
   }
 
   .dark .image-outline {
@@ -440,12 +437,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  /* Keep fades and colour changes, drop movement: transforms, size changes
+     and keyframe motion settle instantly. Spinners keep spinning because they
+     signal progress rather than decorate. */
   *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, border-color,
+      outline-color, text-decoration-color, fill, stroke, box-shadow !important;
+  }
+
+  *:not(.animate-spin),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

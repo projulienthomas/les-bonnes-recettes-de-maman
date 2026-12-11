@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import {
@@ -37,7 +38,7 @@ export function RecipeIngredientsPanel({
           key={`${ingredient.name}-${ingredient.unit}-${index}`}
           className="flex items-baseline justify-between gap-4 py-3"
         >
-          <span data-ingredient-name className="font-semibold text-foreground first-letter:uppercase">
+          <span data-ingredient-name className="min-w-0 font-semibold text-foreground first-letter:uppercase">
             {ingredient.name}
             {ingredient.notes ? (
               <span className="mt-0.5 block text-sm font-medium italic text-muted-foreground">
@@ -45,7 +46,7 @@ export function RecipeIngredientsPanel({
               </span>
             ) : null}
           </span>
-          <span className="shrink-0 font-bold text-muted-foreground tabular-nums">
+          <span className="max-w-[45%] text-end font-bold text-muted-foreground tabular-nums">
             {formatScaledIngredient(ingredient, factor, locale)}
           </span>
         </li>
@@ -57,10 +58,10 @@ export function RecipeIngredientsPanel({
     <aside className="w-full">
       <div data-ingredients-layout="mobile" className="lg:hidden">
         <div className="rounded-2xl bg-card px-4 shadow-[var(--shadow-card)]">
-          <Accordion defaultValue="ingredients">
+          <Accordion defaultValue={["ingredients"]}>
             <AccordionItem value="ingredients">
               <AccordionTrigger className="items-center py-3 hover:no-underline">
-                <span className="flex flex-1 items-center justify-between gap-3 pr-2">
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-2">
                   <span className="type-content-title text-foreground">{dict.recipeDetail.ingredients}</span>
                   <YieldLabel value={recipe.yieldLabel} />
                 </span>
@@ -127,18 +128,22 @@ function ServingsSelector({
     ? dict.recipeDetail.servingSingular
     : dict.recipeDetail.servingPlural;
 
-  function applyDraft(input: HTMLInputElement) {
-    const next = input.value;
-    const parsed = parseSelectedServings(next);
+  // Typing edits a local draft; the value is only validated and clamped when
+  // the cook leaves the field or presses Enter, so "1" on the way to "12"
+  // never gets corrected mid-typing.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  function commitDraft() {
+    if (draft === null) return;
+    setDraft(null);
+    const parsed = parseSelectedServings(draft);
     if (parsed !== null) {
       commit(parsed);
       return;
     }
-    if (/^\d+$/.test(next)) {
-      commit(Math.min(MAX_REFERENCE_SERVINGS, Math.max(MIN_REFERENCE_SERVINGS, Number(next))));
-      return;
+    if (/^\d+$/.test(draft)) {
+      commit(Math.min(MAX_REFERENCE_SERVINGS, Math.max(MIN_REFERENCE_SERVINGS, Number(draft))));
     }
-    input.value = String(value);
   }
 
   function commit(next: number) {
@@ -168,8 +173,15 @@ function ServingsSelector({
               inputMode="numeric"
               min={MIN_REFERENCE_SERVINGS}
               max={MAX_REFERENCE_SERVINGS}
-              value={value}
-              onChange={(event) => applyDraft(event.currentTarget)}
+              enterKeyHint="done"
+              value={draft ?? String(value)}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+              onBlur={commitDraft}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                commitDraft();
+              }}
               className="w-8 bg-transparent text-center text-base outline-none"
             />
             <span
@@ -179,11 +191,12 @@ function ServingsSelector({
               {unit}
             </span>
           </span>
-          {isDefault ? (
-            <span className="whitespace-nowrap text-xs font-semibold text-primary">
-              {dict.recipeDetail.defaultServings}
-            </span>
-          ) : null}
+          <span
+            aria-hidden={isDefault ? undefined : true}
+            className={`whitespace-nowrap text-xs font-semibold text-primary ${isDefault ? "" : "invisible"}`}
+          >
+            {dict.recipeDetail.defaultServings}
+          </span>
         </label>
         <Button
           type="button"
@@ -203,7 +216,7 @@ function ServingsSelector({
 
 function YieldLabel({ value }: { value: string }) {
   return value ? (
-    <span data-yield-label className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-2.5 py-0.5 text-sm font-semibold text-secondary-foreground tabular-nums">
+    <span data-yield-label className="min-w-0 text-end text-balance rounded-full bg-secondary px-2.5 py-0.5 text-sm font-semibold text-secondary-foreground tabular-nums">
       {value}
     </span>
   ) : null;

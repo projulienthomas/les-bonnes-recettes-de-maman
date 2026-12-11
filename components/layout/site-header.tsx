@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { localeDetails, type Locale } from "@/i18n/config";
@@ -49,10 +50,10 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky z-40 border-b border-border/60 backdrop-blur transition-[top,background-color] duration-200 focus-within:top-0",
-        isHeaderHidden ? "-top-24" : "top-0",
+        "sticky top-0 z-40 border-b border-border/60 transition-[translate,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus-within:translate-y-0",
+        isHeaderHidden ? "-translate-y-full" : "translate-y-0",
         isHeaderScrolled
-          ? "bg-background/85 supports-[backdrop-filter]:bg-background/70"
+          ? "bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
           : "bg-background",
       )}
     >
@@ -82,8 +83,9 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
           <div className="flex items-center gap-3">
             <Suspense
               fallback={
-                <span className="type-label inline-flex min-h-11 items-center px-1 text-primary md:min-h-10">
+                <span className="type-label inline-flex min-h-11 items-center gap-1 px-2 text-primary md:min-h-10">
                   {localeDetails[locale].short}
+                  <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
                 </span>
               }
             >
