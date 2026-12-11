@@ -45,12 +45,12 @@ export function LocaleSwitcher({ current }: LocaleSwitcherProps) {
     <Menu.Root>
       <Menu.Trigger
         aria-label={`Langue : ${localeDetails[current].name}`}
-        className="type-label inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-primary transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted md:min-h-10"
+        className="type-label inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-primary transition-[background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-muted md:min-h-10"
       >
         {localeDetails[current].short}
         <ChevronDown
           aria-hidden
-          className="size-4 text-muted-foreground transition-transform duration-200 [[data-popup-open]_&]:rotate-180"
+          className="size-4 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [[data-popup-open]_&]:rotate-180"
         />
       </Menu.Trigger>
       <Menu.Portal>
