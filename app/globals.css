@@ -420,9 +420,9 @@
 
   .surface-elevated {
     box-shadow: var(--surface-shadow);
-    transition-property: box-shadow, transform;
-    transition-duration: 180ms;
-    transition-timing-function: ease-out;
+    transition-property: box-shadow, translate, scale;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   @media (hover: hover) and (pointer: fine) {
